@@ -1,12 +1,16 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState } from "react";
 
-// ✅ Automatically detect backend URL
+// Automatically detect backend URL
 const API_BASE_URL =
-  import.meta.env.MODE === 'development'
-    ? 'http://localhost:5000' // your backend in dev
-    : window.location.origin; // same domain in production
+  import.meta.env.MODE === "development"
+    ? "http://localhost:5000"
+    : window.location.origin;
 
-export default function ClanSelector({ county, onSelectClan, onBack }) {
+export default function ClanSelector({
+  county,
+  onSelectClan,
+  onBack,
+}) {
   const [clans, setClans] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -21,17 +25,20 @@ export default function ClanSelector({ county, onSelectClan, onBack }) {
           `${API_BASE_URL}/api/clans?county=${encodeURIComponent(county)}`
         );
 
-        // Parse JSON first
         const data = await response.json();
 
+        console.log("CLANS:", data.clans);
+
         if (!response.ok) {
-          throw new Error(data.error || `Failed to fetch clans for ${county}`);
+          throw new Error(
+            data.error || `Failed to fetch clans for ${county}`
+          );
         }
 
         setClans(data.clans || []);
       } catch (err) {
         setError(err.message);
-        setClans([]); // ensure no leftover clans show
+        setClans([]);
       } finally {
         setLoading(false);
       }
@@ -46,7 +53,11 @@ export default function ClanSelector({ county, onSelectClan, onBack }) {
 
       {loading && <p>Loading clans...</p>}
 
-      {error && <p style={styles.error}>Error: {error}</p>}
+      {error && (
+        <p style={styles.error}>
+          Error: {error}
+        </p>
+      )}
 
       {!loading && !error && clans.length === 0 && (
         <p>No clans found for {county}.</p>
@@ -57,17 +68,20 @@ export default function ClanSelector({ county, onSelectClan, onBack }) {
           !error &&
           clans.map((clan) => (
             <button
-              key={clan}
+              key={clan.name}
               style={styles.button}
               onClick={() => onSelectClan(clan)}
             >
-              {clan}
+              {clan.name}
             </button>
           ))}
       </div>
 
-      <button style={styles.backButton} onClick={onBack}>
-        &larr; Back
+      <button
+        style={styles.backButton}
+        onClick={onBack}
+      >
+        ← Back
       </button>
     </div>
   );
@@ -75,32 +89,36 @@ export default function ClanSelector({ county, onSelectClan, onBack }) {
 
 const styles = {
   container: {
-    textAlign: 'center',
-    padding: '1.5rem',
+    textAlign: "center",
+    padding: "1.5rem",
   },
+
   list: {
-    display: 'flex',
-    flexDirection: 'column',
-    maxWidth: '300px',
-    margin: 'auto',
-    gap: '1rem',
+    display: "flex",
+    flexDirection: "column",
+    maxWidth: "300px",
+    margin: "auto",
+    gap: "1rem",
   },
+
   button: {
-    padding: '1rem',
-    fontSize: '1.1rem',
-    borderRadius: '6px',
-    border: '1px solid #0070f3',
-    backgroundColor: '#0070f3',
-    color: 'white',
-    cursor: 'pointer',
+    padding: "1rem",
+    fontSize: "1.1rem",
+    borderRadius: "6px",
+    border: "1px solid #0070f3",
+    backgroundColor: "#0070f3",
+    color: "white",
+    cursor: "pointer",
   },
+
   backButton: {
-    marginTop: '2rem',
-    padding: '0.8rem 1.2rem',
-    fontSize: '1rem',
-    cursor: 'pointer',
+    marginTop: "2rem",
+    padding: "0.8rem 1.2rem",
+    fontSize: "1rem",
+    cursor: "pointer",
   },
+
   error: {
-    color: 'red',
+    color: "red",
   },
 };

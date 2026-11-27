@@ -78,21 +78,42 @@ fs.watch(metadataPath, (eventType) => {
 // API Routes
 // -----------------------
 app.get("/api/clans", (req, res) => {
-  const county = req.query.county;
-  console.log("GET /api/clans called with county:", county);
+  try {
+    const county = req.query.county;
 
-  if (!county) return res.status(400).json({ message: "County is required" });
+    console.log("GET /api/clans called with county:", county);
 
-  const countyData = metadata.counties.find(
-    c => c.name.toLowerCase() === county.toLowerCase()
-  );
+    if (!county) {
+      return res.status(400).json({
+        error: "County is required",
+      });
+    }
 
-  if (!countyData) {
-    console.log(`No data found for county: ${county}`);
-    return res.status(404).json({ message: `No data found for ${county}` });
+    const filePath = path.join(
+      __dirname,
+      "data",
+      `${county.toLowerCase()}.json`
+    );
+
+    if (!fs.existsSync(filePath)) {
+      return res.status(404).json({
+        error: `No data found for ${county}`,
+      });
+    }
+
+    const rawData = fs.readFileSync(filePath, "utf8");
+    const countyData = JSON.parse(rawData);
+
+    res.json({
+      clans: countyData.clans,
+    });
+  } catch (error) {
+    console.error(error);
+
+    res.status(500).json({
+      error: "Failed to load clan data",
+    });
   }
-
-  res.json({ clans: countyData.clans });
 });
 
 app.post("/api/comments", (req, res) => {

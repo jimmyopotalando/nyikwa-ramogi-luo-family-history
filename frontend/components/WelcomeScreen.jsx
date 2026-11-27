@@ -9,16 +9,20 @@ export default function WelcomeScreen({ onSelectOption }) {
       </p>
 
       <div style={styles.menu}>
-        <button style={styles.button} onClick={() => onSelectOption('clan')}>
-          1️⃣ Clan
-        </button>
-        <button style={styles.button} onClick={() => onSelectOption('donate')}>
-          2️⃣ Donate to Support Family History Research
-        </button>
-        <button style={styles.button} onClick={() => onSelectOption('comment')}>
-          3️⃣ Leave a Comment
-        </button>
-      </div>
+  <button
+    style={styles.button}
+    onClick={() => onSelectOption('clan')}
+  >
+    1️⃣ Clan
+  </button>
+
+  <button
+    style={styles.button}
+    onClick={() => onSelectOption('comment')}
+  >
+    2️⃣ Leave a Comment
+  </button>
+</div>
     </div>
   );
 }
